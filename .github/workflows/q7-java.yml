@@ -1,0 +1,41 @@
+name: Java
+
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versão da branch release (ex.: 1.0 para release/1.0)"
+        required: true
+        default: "1.0"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: java
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: release/${{ inputs.versao }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build
+        run: mvn -B compile
+
+      - name: Testes unitários
+        run: mvn -B test
+
+      - name: Construir a imagem Docker
+        run: docker build -t api-java .
+
+      - name: Rodar a imagem Docker
+        run: docker run -d --name api-java -p 8080:8080 api-java
+
+      - name: Checar o endpoint /healthy
+        run: curl -f --retry 10 --retry-all-errors --retry-delay 2 http://localhost:8080/healthy
