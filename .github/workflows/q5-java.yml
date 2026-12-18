@@ -1,5 +1,14 @@
 name: Java
 
+on:
+  push:
+    branches:
+      - "feature/**"
+    paths:
+      - "java/src/**"
+      - "java/Dockerfile"
+      - "java/.dockerignore"
+      - "java/pom.xml"
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,3 +26,6 @@ jobs:
 
       - name: Build
         run: mvn -B compile
+
+      - name: Testes unitários
+        run: mvn -B test
